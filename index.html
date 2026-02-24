@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MyRomi — Church Community, Simplified</title>
+  <meta name="description" content="MyRomi is a privacy-first church community app. Manage ministries, coordinate events, and keep your congregation connected — simply and securely.">
+  <meta property="og:title" content="MyRomi — Church Community, Simplified">
+  <meta property="og:description" content="A privacy-first app for churches to manage their community simply and securely.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://myromi.app">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --cream: #FDF6EE;
+      --cream-deep: #F5EBE0;
+      --warm-white: #FEFCF9;
+      --sand: #E8DDD3;
+      --gold: #D4AF37;
+      --gold-soft: #D4914B;
+      --gold-muted: rgba(212, 175, 55, 0.15);
+      --coral: #E07A5F;
+      --ink: #2C2521;
+      --ink-secondary: #6B5E54;
+      --ink-tertiary: #9A8E85;
+      --ink-faint: #C4BAB2;
+      --glass-white: rgba(255, 255, 255, 0.65);
+      --glass-border: rgba(255, 255, 255, 0.35);
+      --phone-bg: #0F1219;
+      --phone-card: rgba(255, 255, 255, 0.06);
+      --phone-card-border: rgba(255, 255, 255, 0.08);
+      --phone-text: #EDE8E3;
+      --phone-text-dim: rgba(255, 255, 255, 0.5);
+      --phone-text-faint: rgba(255, 255, 255, 0.3);
+      --phone-gold: #D4AF37;
+      --phone-amber: #D4914B;
+    }
+
+    html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
+
+    [data-theme="dark"] {
+      --cream: #131118;
+      --cream-deep: #1A1722;
+      --warm-white: #0F0D14;
+      --sand: #2A2533;
+      --ink: #EDE8E3;
+      --ink-secondary: #B0A8A0;
+      --ink-tertiary: #7A7270;
+      --ink-faint: #4A4345;
+      --glass-white: rgba(255, 255, 255, 0.06);
+      --glass-border: rgba(255, 255, 255, 0.08);
+    }
+    [data-theme="dark"] nav.scrolled {
+      background: rgba(19, 17, 24, 0.85);
+      border-bottom-color: rgba(255, 255, 255, 0.06);
+    }
+    [data-theme="dark"] .btn-primary {
+      background: #FFFFFF; color: #131118; border-color: rgba(255,255,255,0.15);
+    }
+    [data-theme="dark"] .btn-primary:hover {
+      background: var(--gold-soft); color: white; border-color: var(--gold-soft);
+    }
+    [data-theme="dark"] .cta-form input {
+      background: #1A1722; border-color: #2A2533; color: var(--ink);
+    }
+    [data-theme="dark"] .compare-card.others {
+      background: #1A1722; border-color: #2A2533;
+    }
+    [data-theme="dark"] .compare-card.myromi {
+      background: linear-gradient(145deg, rgba(212,175,55,0.06), rgba(212,145,75,0.04));
+      border-color: rgba(212,175,55,0.12);
+    }
+    [data-theme="dark"] .compare-card.others .compare-list li:hover { background: rgba(255,255,255,0.04); }
+    [data-theme="dark"] .compare-card.myromi .compare-list li:hover { background: rgba(212,175,55,0.08); }
+    [data-theme="dark"] .cta-box {
+      background: linear-gradient(145deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));
+    }
+    [data-theme="dark"] .popover {
+      background: rgba(26, 23, 34, 0.98);
+      border-color: rgba(255,255,255,0.1);
+      box-shadow: 0 24px 80px rgba(0,0,0,0.45), 0 4px 20px rgba(0,0,0,0.3);
+    }
+    [data-theme="dark"] .popover::before {
+      border-color: rgba(255,255,255,0.1);
+    }
+    [data-theme="dark"] .popover h3 { color: #EDE8E3; }
+    [data-theme="dark"] .popover p { color: #B0A8A0; }
+    [data-theme="dark"] .mobile-nav {
+      background: rgba(19, 17, 24, 0.96);
+    }
+    [data-theme="dark"] .mobile-toggle span { background: #EDE8E3; }
+    [data-theme="dark"] footer { border-top-color: #2A2533; }
+    [data-theme="dark"] .phone-frame {
+      box-shadow: 0 0 0 1px rgba(255,255,255,0.1), 0 20px 80px rgba(0,0,0,0.5), 0 4px 24px rgba(0,0,0,0.3);
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+      color: var(--ink); background: var(--cream);
+      line-height: 1.6; overflow-x: hidden;
+    }
+
+    /* ===== NAV ===== */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0;
+      z-index: 100; padding: 12px 24px;
+      transition: all 0.4s ease;
+    }
+    nav.scrolled {
+      background: rgba(253, 246, 238, 0.85);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--glass-border);
+    }
+    .nav-inner {
+      max-width: 1120px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .logo {
+      font-weight: 700; font-size: 1.2rem; letter-spacing: -0.02em;
+      color: var(--ink); text-decoration: none;
+      display: flex; align-items: center; gap: 7px;
+    }
+    .logo-icon {
+      width: 28px; height: 28px;
+      background: linear-gradient(135deg, var(--gold-soft), var(--gold));
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      color: white; font-size: 14px; font-weight: 700;
+      box-shadow: 0 2px 8px rgba(212, 145, 75, 0.3);
+    }
+    .nav-links { display: flex; align-items: center; gap: 20px; list-style: none; }
+    .nav-links a {
+      color: var(--ink-secondary); text-decoration: none;
+      font-size: 0.84rem; font-weight: 500; transition: color 0.25s;
+    }
+    .nav-links a:hover { color: var(--gold-soft); }
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: #FFFFFF; color: var(--ink);
+      padding: 9px 20px; border-radius: 50px;
+      font-size: 0.85rem; font-weight: 600;
+      text-decoration: none; border: 1px solid var(--sand);
+      cursor: pointer; transition: all 0.3s ease;
+      box-shadow: 0 2px 12px rgba(44, 37, 33, 0.08);
+      font-family: inherit;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 24px rgba(44, 37, 33, 0.15);
+      background: var(--ink); color: #FFF; border-color: var(--ink);
+    }
+    .theme-toggle {
+      background: var(--glass-white); border: 1px solid var(--glass-border);
+      width: 36px; height: 36px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; font-size: 16px; transition: all 0.3s ease; line-height: 1;
+    }
+    .theme-toggle:hover { transform: scale(1.1); }
+    .mobile-toggle { display: none; background: none; border: none; cursor: pointer; padding: 8px; }
+    .mobile-toggle span {
+      display: block; width: 22px; height: 2px; background: var(--ink);
+      margin: 5px 0; border-radius: 2px;
+    }
+
+    /* ===== HERO ===== */
+    .hero {
+      min-height: 100vh; display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      padding: 100px 24px 40px; position: relative;
+    }
+    .hero-text {
+      text-align: center; margin-bottom: 40px; max-width: 580px;
+      animation: fadeUp 0.6s ease both;
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--gold-muted); color: var(--gold-soft);
+      padding: 5px 14px; border-radius: 50px;
+      font-size: 0.78rem; font-weight: 600;
+      letter-spacing: 0.03em; margin-bottom: 18px;
+    }
+    .hero-badge::before {
+      content: ''; width: 6px; height: 6px;
+      background: var(--gold); border-radius: 50%;
+      animation: pulse-dot 2s ease-in-out infinite;
+    }
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(1.4); }
+    }
+    .hero h1 {
+      font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 700;
+      line-height: 1.12; letter-spacing: -0.03em; margin-bottom: 14px;
+    }
+    .hero h1 em {
+      font-style: normal;
+      background: linear-gradient(135deg, var(--gold-soft), var(--gold));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .hero-sub {
+      font-size: 0.98rem; color: var(--ink-secondary); line-height: 1.7;
+    }
+    .hero-hint {
+      font-size: 0.8rem; color: var(--ink-faint); margin-top: 24px;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      animation: fadeUp 0.8s ease 0.7s both;
+    }
+    .hero-hint svg {
+      width: 14px; height: 14px; opacity: 0.4;
+      animation: bob 2s ease-in-out infinite;
+    }
+    @keyframes bob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(3px); }
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ===== PHONE ===== */
+    .phone-wrapper {
+      position: relative; width: 365px;
+      animation: fadeUp 0.8s ease 0.3s both;
+      overflow: visible;
+    }
+    .phone-frame {
+      background: var(--phone-bg); border-radius: 44px;
+      padding: 14px 16px 10px;
+      box-shadow: 0 0 0 1px rgba(255,255,255,0.08), 0 20px 80px rgba(0,0,0,0.35), 0 4px 24px rgba(0,0,0,0.2);
+      position: relative; overflow: hidden;
+    }
+    .dynamic-island {
+      width: 115px; height: 26px; background: #000; border-radius: 18px;
+      position: absolute; top: 9px; left: 50%; transform: translateX(-50%); z-index: 5;
+    }
+    .phone-status {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 4px 8px 10px; font-size: 11px; font-weight: 600; color: var(--phone-text);
+    }
+    .phone-status-right { display: flex; align-items: center; gap: 4px; font-size: 10px; }
+
+    .phone-greeting { padding: 2px 6px 12px; position: relative; }
+    .phone-greeting-sub { font-size: 12px; color: var(--phone-text-dim); }
+    .phone-greeting-name { font-size: 26px; font-weight: 700; color: var(--phone-text); letter-spacing: -0.02em; }
+    .phone-greeting-icons {
+      position: absolute; top: 0; right: 4px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .g-icon {
+      width: 34px; height: 34px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px; color: var(--phone-text-dim); cursor: default;
+    }
+    .g-avatar {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: linear-gradient(135deg, #D4914B, #B8763A);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 700; color: white;
+      border: 2px solid rgba(212,175,55,0.3);
+    }
+
+    /* Phone cards */
+    .phone-card, .readings-card, .calendar-mini, .verse-card, .events-empty, .inbox-card {
+      cursor: default; transition: all 0.2s ease;
+    }
+
+    .readings-row { display: flex; gap: 8px; margin-bottom: 8px; }
+    .readings-card {
+      flex: 1; background: var(--phone-card); border: 1px solid var(--phone-card-border);
+      border-radius: 16px; padding: 14px;
+    }
+    .readings-title {
+      font-size: 14px; font-weight: 700; color: var(--phone-text);
+      display: flex; align-items: center; gap: 7px;
+    }
+    .readings-title span { font-size: 11px; font-weight: 500; color: var(--phone-gold); opacity: 0.8; }
+    .readings-bar {
+      height: 2.5px; border-radius: 2px;
+      background: linear-gradient(90deg, #6C5CE7, #a855f7);
+      margin: 7px 0 10px; width: 55%;
+    }
+    .readings-row-item {
+      display: flex; gap: 10px; font-size: 12px; color: var(--phone-text); margin-bottom: 4px;
+    }
+    .readings-row-item .rl { color: var(--phone-text-dim); width: 48px; flex-shrink: 0; font-weight: 500; }
+
+    .calendar-mini {
+      width: 82px; background: var(--phone-card); border: 1px solid var(--phone-card-border);
+      border-radius: 16px; padding: 8px 0; text-align: center; flex-shrink: 0;
+    }
+    .cal-month {
+      font-size: 9px; font-weight: 600; color: var(--phone-gold);
+      letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 3px;
+    }
+    .cal-days { display: flex; flex-direction: column; align-items: center; gap: 0; }
+    .cal-day { font-size: 14px; color: var(--phone-text-dim); padding: 2px 0; font-weight: 500; }
+    .cal-day.today {
+      background: rgba(212,175,55,0.2); color: var(--phone-text);
+      font-weight: 700; border-radius: 9px; padding: 2px 12px;
+    }
+    .cal-day.past { color: var(--phone-text-faint); }
+
+    .verse-card {
+      background: var(--phone-card); border: 1px solid var(--phone-card-border);
+      border-radius: 16px; padding: 14px; margin-bottom: 8px;
+    }
+    .verse-label {
+      font-size: 9px; font-weight: 600; color: var(--phone-gold);
+      letter-spacing: 0.08em; text-transform: uppercase;
+      margin-bottom: 8px; display: flex; align-items: center; gap: 4px;
+    }
+    .verse-text {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 15.5px; font-style: italic; color: rgba(255,255,255,0.8);
+      line-height: 1.45; margin-bottom: 12px;
+    }
+    .verse-footer { display: flex; justify-content: space-between; align-items: center; }
+    .verse-ref { font-size: 12px; font-weight: 600; color: var(--phone-gold); opacity: 0.7; }
+    .verse-heartnote { font-size: 10px; color: var(--phone-text-dim); display: flex; align-items: center; gap: 4px; }
+    .verse-dots { display: flex; gap: 3px; }
+    .verse-dots span { width: 4px; height: 4px; border-radius: 50%; background: var(--phone-text-faint); }
+    .verse-dots span.active { width: 12px; border-radius: 3px; background: var(--phone-gold); }
+
+    .phone-section-title { font-size: 16px; font-weight: 700; color: var(--phone-text); padding: 8px 4px 6px; }
+
+    .events-empty {
+      background: var(--phone-card); border: 1px solid var(--phone-card-border);
+      border-radius: 16px; padding: 16px; margin-bottom: 8px;
+      text-align: center; font-size: 12px; color: var(--phone-text-dim);
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+    }
+
+    .inbox-card {
+      background: var(--phone-card); border: 1px solid var(--phone-card-border);
+      border-radius: 16px; padding: 14px; margin-bottom: 8px;
+    }
+    .inbox-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .inbox-header h3 { font-size: 15px; font-weight: 700; color: var(--phone-text); }
+    .inbox-item {
+      display: flex; align-items: center; gap: 10px; padding: 7px 0;
+      border-top: 1px solid rgba(255,255,255,0.04);
+    }
+    .inbox-item:first-of-type { border-top: none; }
+    .inbox-icon {
+      width: 32px; height: 32px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0;
+    }
+    .inbox-icon.join { background: rgba(108,92,231,0.15); }
+    .inbox-icon.bell { background: rgba(212,175,55,0.12); }
+    .inbox-item-text { flex: 1; font-size: 12px; color: var(--phone-text); font-weight: 500; }
+    .inbox-item-time { font-size: 10px; color: var(--phone-text-faint); }
+
+    .phone-nav { display: flex; justify-content: space-around; padding: 8px 0 4px; margin-top: 2px; }
+    .phone-nav-item {
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      font-size: 9px; color: var(--phone-text-dim);
+      padding: 4px 10px; border-radius: 12px;
+      pointer-events: none; /* purely decorative */
+    }
+    .phone-nav-item.active { color: var(--phone-amber); }
+    .phone-nav-item.active .nav-icon-wrap { background: rgba(212,145,75,0.15); }
+    .nav-icon-wrap {
+      width: 40px; height: 28px; border-radius: 14px;
+      display: flex; align-items: center; justify-content: center; font-size: 16px;
+    }
+    .phone-home-bar {
+      width: 110px; height: 4px; background: rgba(255,255,255,0.2);
+      border-radius: 3px; margin: 4px auto 2px;
+    }
+
+    /* ===== HOVER ZONE ===== */
+    .hover-zone { position: relative; cursor: pointer; }
+    .hover-zone::after {
+      content: ''; position: absolute; inset: -2px; border-radius: 18px;
+      border: 2px solid transparent; transition: border-color 0.3s ease; pointer-events: none;
+    }
+    .hover-zone:hover::after { border-color: rgba(212,175,55,0.3); }
+    .hover-zone:hover { background: rgba(255,255,255,0.09) !important; }
+
+    /* ===== POPOVER ===== */
+    .popover {
+      position: fixed;
+      width: 300px;
+      background: rgba(253, 246, 238, 0.98);
+      backdrop-filter: blur(40px); -webkit-backdrop-filter: blur(40px);
+      border: 1px solid rgba(0,0,0,0.08);
+      border-radius: 16px; padding: 24px;
+      box-shadow: 0 24px 80px rgba(0,0,0,0.18), 0 4px 20px rgba(0,0,0,0.08);
+      z-index: 200; pointer-events: none;
+      opacity: 0;
+      transform: scale(0.92) translateX(0);
+      transition:
+        opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+        transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .popover.from-right {
+      transform-origin: left center;
+      transform: scale(0.92) translateX(-10px);
+    }
+    .popover.from-left {
+      transform-origin: right center;
+      transform: scale(0.92) translateX(10px);
+    }
+    .popover.visible {
+      opacity: 1; pointer-events: auto;
+      transform: scale(1) translateX(0);
+    }
+    .popover.pinned {
+      pointer-events: auto;
+      box-shadow: 0 24px 80px rgba(0,0,0,0.18), 0 4px 20px rgba(0,0,0,0.08), 0 0 0 2px rgba(212,175,55,0.3);
+    }
+    [data-theme="dark"] .popover.pinned {
+      box-shadow: 0 24px 80px rgba(0,0,0,0.45), 0 4px 20px rgba(0,0,0,0.3), 0 0 0 2px rgba(212,175,55,0.25);
+    }
+    /* Arrow */
+    .popover::before {
+      content: ''; position: absolute; width: 12px; height: 12px;
+      background: inherit;
+      border: 1px solid rgba(0,0,0,0.08);
+      transform: rotate(45deg); z-index: -1;
+      top: 28px;
+    }
+    .popover.from-right::before {
+      left: -7px;
+      border-right: none; border-top: none;
+    }
+    .popover.from-left::before {
+      right: -7px;
+      border-left: none; border-bottom: none;
+    }
+
+    .popover-label {
+      font-size: 0.65rem; font-weight: 600; letter-spacing: 0.06em;
+      text-transform: uppercase; color: var(--gold-soft); margin-bottom: 5px;
+    }
+    .popover h3 {
+      font-size: 1.02rem; font-weight: 700; letter-spacing: -0.01em;
+      color: var(--ink); margin-bottom: 8px;
+    }
+    .popover p {
+      font-size: 0.82rem; color: var(--ink-secondary); line-height: 1.6; margin-bottom: 12px;
+    }
+    .popover-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+    .popover-tag {
+      background: var(--gold-muted); color: var(--gold-soft);
+      padding: 3px 9px; border-radius: 50px; font-size: 0.68rem; font-weight: 600;
+    }
+
+    /* ===== BELOW FOLD ===== */
+    .below-fold { padding: 72px 24px; }
+    .container { max-width: 1120px; margin: 0 auto; }
+
+    .section-label {
+      font-size: 0.8rem; font-weight: 600; letter-spacing: 0.08em;
+      text-transform: uppercase; color: var(--gold-soft); margin-bottom: 12px;
+      transition: color 0.25s;
+    }
+    .section-label:hover { color: var(--gold); }
+    .section-heading {
+      font-size: clamp(1.6rem, 3vw, 2.2rem); font-weight: 700;
+      letter-spacing: -0.02em; line-height: 1.15; color: var(--ink);
+      margin-bottom: 14px; transition: color 0.3s;
+    }
+    .section-heading:hover { color: var(--gold-soft); }
+    .section-sub {
+      font-size: 1rem; color: var(--ink-secondary); line-height: 1.7;
+      max-width: 540px; transition: color 0.3s;
+    }
+    .section-sub:hover { color: var(--ink); }
+
+    .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 36px; max-width: 800px; }
+    .compare-card { border-radius: 20px; padding: 24px 22px; }
+    .compare-card.others { background: var(--cream-deep); border: 1px solid var(--sand); }
+    .compare-card.myromi {
+      background: linear-gradient(145deg, rgba(212,175,55,0.08), rgba(212,145,75,0.06));
+      border: 1px solid rgba(212,175,55,0.2);
+    }
+    .compare-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 14px; transition: color 0.25s; }
+    .compare-card.myromi h3 { color: var(--gold-soft); }
+    .compare-card.others h3 { color: var(--ink-tertiary); }
+    .compare-card.others:hover h3 { color: var(--ink-secondary); }
+    .compare-card.myromi:hover h3 { color: var(--gold); }
+    .compare-list { list-style: none; display: flex; flex-direction: column; gap: 3px; }
+    .compare-list li {
+      font-size: 0.86rem; line-height: 1.5; display: flex; align-items: flex-start; gap: 9px;
+      padding: 6px 10px; border-radius: 9px; transition: all 0.25s; cursor: default;
+    }
+    .compare-list li::before { flex-shrink: 0; font-size: 0.78rem; margin-top: 2px; transition: all 0.25s; }
+    .compare-card.others .compare-list li::before { content: '✕'; color: var(--ink-faint); }
+    .compare-card.myromi .compare-list li::before { content: '✦'; color: var(--gold); }
+    .compare-card.others .compare-list li { color: var(--ink-tertiary); }
+    .compare-card.myromi .compare-list li { color: var(--ink-secondary); }
+    .compare-card.others .compare-list li:hover { background: rgba(0,0,0,0.04); }
+    .compare-card.myromi .compare-list li:hover { background: rgba(212,175,55,0.1); color: var(--ink); }
+
+    .cta-section { padding: 48px 24px 72px; text-align: center; }
+    .cta-box {
+      background: linear-gradient(145deg, rgba(255,255,255,0.7), rgba(255,255,255,0.4));
+      backdrop-filter: blur(20px); border: 1px solid var(--glass-border);
+      border-radius: 24px; padding: 44px 36px; max-width: 580px;
+      margin: 0 auto; position: relative; overflow: hidden;
+    }
+    .cta-box::before {
+      content: ''; position: absolute; top: -1px; left: 20%; right: 20%; height: 3px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent); border-radius: 2px;
+    }
+    .cta-box h2 {
+      font-size: clamp(1.3rem, 2.5vw, 1.7rem); font-weight: 700;
+      letter-spacing: -0.02em; margin-bottom: 10px; transition: color 0.25s;
+    }
+    .cta-box:hover h2 { color: var(--gold-soft); }
+    .cta-box p {
+      font-size: 0.92rem; color: var(--ink-secondary); line-height: 1.7;
+      margin-bottom: 24px; max-width: 420px; margin-left: auto; margin-right: auto;
+    }
+    .cta-form { display: flex; gap: 10px; max-width: 400px; margin: 0 auto 14px; }
+    .cta-form input {
+      flex: 1; padding: 10px 16px; border-radius: 50px; border: 1px solid var(--sand);
+      background: white; font-family: inherit; font-size: 0.86rem; color: var(--ink); outline: none;
+      transition: border-color 0.3s;
+    }
+    .cta-form input::placeholder { color: var(--ink-faint); }
+    .cta-form input:focus { border-color: var(--gold-soft); }
+    .cta-form .btn-primary { white-space: nowrap; }
+    .cta-note { font-size: 0.74rem; color: var(--ink-faint); transition: color 0.25s; }
+    .cta-note:hover { color: var(--ink-tertiary); }
+
+    footer {
+      padding: 32px 24px 24px; border-top: 1px solid var(--sand);
+    }
+    .footer-inner {
+      max-width: 1120px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 16px;
+    }
+    .footer-left { display: flex; align-items: center; gap: 8px; }
+    .footer-logo { font-weight: 700; font-size: 1rem; color: var(--ink); }
+    .footer-copy { font-size: 0.78rem; color: var(--ink-faint); }
+    .footer-links { display: flex; gap: 20px; list-style: none; }
+    .footer-links a {
+      font-size: 0.8rem; color: var(--ink-tertiary); text-decoration: none; transition: color 0.25s;
+    }
+    .footer-links a:hover { color: var(--gold-soft); }
+
+    .reveal {
+      opacity: 0; transform: translateY(20px);
+      transition: all 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* Mobile nav overlay */
+    .mobile-nav {
+      display: none; position: fixed; inset: 0; z-index: 99;
+      background: rgba(253,246,238,0.96); backdrop-filter: blur(24px);
+      flex-direction: column; align-items: center; justify-content: center; gap: 28px;
+    }
+    .mobile-nav.open { display: flex; }
+    .mobile-nav a { font-size: 1.2rem; font-weight: 600; color: var(--ink); text-decoration: none; transition: color 0.25s; }
+    .mobile-nav a:hover { color: var(--gold-soft); }
+    .mobile-nav-close {
+      position: absolute; top: 20px; right: 24px;
+      background: none; border: none; font-size: 28px; cursor: pointer; color: var(--ink);
+    }
+
+    @media (max-width: 900px) { .compare-grid { grid-template-columns: 1fr; max-width: 440px; } }
+    @media (max-width: 680px) {
+      .nav-links { display: none; }
+      .mobile-toggle { display: block; }
+      #mobileThemeToggle { display: flex !important; }
+      .hero { padding: 88px 16px 28px; }
+      .phone-wrapper { width: 100%; max-width: 340px; }
+      .cta-box { padding: 32px 18px; }
+      .cta-form { flex-direction: column; }
+      .cta-form .btn-primary { justify-content: center; }
+      .below-fold { padding: 56px 20px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .popover { transition: opacity 0.12s ease !important; }
+      .popover, .popover.from-left, .popover.from-right { transform: none !important; }
+      .popover.visible { transform: none !important; }
+      .hero-hint svg { animation: none; }
+      html { scroll-behavior: auto; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav id="navbar">
+    <div class="nav-inner">
+      <a href="#" class="logo"><div class="logo-icon">M</div> MyRomi</a>
+      <ul class="nav-links">
+        <li><a href="#compare">Our Approach</a></li>
+        <li><a href="#join">Contact</a></li>
+        <li><button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle dark mode">☀️</button></li>
+        <li><a href="#join" class="btn-primary">Get Early Access</a></li>
+      </ul>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle dark mode" style="display:none" id="mobileThemeToggle">☀️</button>
+        <button class="mobile-toggle" aria-label="Open menu" onclick="toggleMobileNav()"><span></span><span></span><span></span></button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="mobile-nav" id="mobileNav">
+    <button class="mobile-nav-close" aria-label="Close menu" onclick="toggleMobileNav()">×</button>
+    <a href="#compare" onclick="toggleMobileNav()">Our Approach</a>
+    <a href="#join" onclick="toggleMobileNav()">Contact</a>
+    <a href="#join" class="btn-primary" onclick="toggleMobileNav()">Get Early Access</a>
+  </div>
+
+  <section class="hero">
+    <div class="hero-text">
+      <div class="hero-badge">Coming Soon</div>
+      <h1>Church community, <em>simplified</em></h1>
+      <p class="hero-sub">A clean, privacy-respecting app to help your church stay connected — manage ministries, coordinate events, and care for your congregation.</p>
+    </div>
+
+    <div class="phone-wrapper" id="phoneWrapper">
+      <div class="phone-frame">
+        <div class="dynamic-island"></div>
+        <div class="phone-status">
+          <span>8:06</span>
+          <div class="phone-status-right"><span>●●●●</span> <span>📶</span> <span>🔋</span></div>
+        </div>
+
+        <div class="phone-greeting">
+          <div class="phone-greeting-sub">Good Evening</div>
+          <div class="phone-greeting-name">Sam</div>
+          <div class="phone-greeting-icons">
+            <div class="g-icon hover-zone" data-popover="privacy" style="border-radius:50%">💬</div>
+            <div class="g-icon hover-zone" data-popover="privacy" style="border-radius:50%">🔔</div>
+            <div class="g-avatar hover-zone" data-popover="privacy" style="border-radius:50%">S</div>
+          </div>
+        </div>
+
+        <div class="readings-row hover-zone" data-popover="community">
+          <div class="readings-card">
+            <div class="readings-title">Holy Lent <span>W2 · Day 8</span></div>
+            <div class="readings-bar"></div>
+            <div class="readings-row-item"><span class="rl">Proph.</span> Exodus 3:6-14</div>
+            <div class="readings-row-item"><span class="rl">Matins</span> Mark 9:25-29</div>
+            <div class="readings-row-item"><span class="rl">Liturgy</span> Luke 18:1-8</div>
+          </div>
+          <div class="calendar-mini">
+            <div class="cal-month">Amshir</div>
+            <div class="cal-days">
+              <div class="cal-day past">15</div>
+              <div class="cal-day today">16</div>
+              <div class="cal-day">17</div>
+              <div class="cal-day" style="color:var(--phone-text-faint)">18</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="verse-card hover-zone" data-popover="heartnote">
+          <div class="verse-label">✦ Verse of the Day</div>
+          <div class="verse-text">"You keep him in perfect peace whose mind is stayed on you, because he trusts in you."</div>
+          <div class="verse-footer">
+            <div class="verse-ref">— Isaiah 26:3</div>
+            <div class="verse-heartnote">💛 HeartNote <div class="verse-dots"><span></span><span></span><span class="active"></span><span></span><span></span></div></div>
+          </div>
+        </div>
+
+        <div class="phone-section-title">Coming Up</div>
+        <div class="events-empty hover-zone" data-popover="events">📅 No upcoming events</div>
+
+        <div class="inbox-card hover-zone" data-popover="leadership">
+          <div class="inbox-header"><h3>Inbox</h3><span style="font-size:11px;color:var(--phone-text-faint);font-weight:500;">2 new</span></div>
+          <div class="inbox-item">
+            <div class="inbox-icon join">👥</div>
+            <div class="inbox-item-text">Ministry Join Request</div>
+            <div class="inbox-item-time">1:17 AM</div>
+          </div>
+          <div class="inbox-item">
+            <div class="inbox-icon bell">🔔</div>
+            <div class="inbox-item-text">New join request</div>
+            <div class="inbox-item-time">12:19 AM</div>
+          </div>
+        </div>
+
+        <div class="phone-nav">
+          <div class="phone-nav-item active"><div class="nav-icon-wrap">🏠</div><span>Home</span></div>
+          <div class="phone-nav-item"><div class="nav-icon-wrap">⛪</div><span>myRomi</span></div>
+          <div class="phone-nav-item"><div class="nav-icon-wrap">📅</div><span>Events</span></div>
+          <div class="phone-nav-item"><div class="nav-icon-wrap">💛</div><span>HeartNote</span></div>
+        </div>
+        <div class="phone-home-bar"></div>
+      </div>
+
+      <!-- Popovers (outside phone-frame, inside phone-wrapper) -->
+      <div class="popover" id="pop-privacy">
+        <div class="popover-label">Privacy</div>
+        <h3>Privacy by Default</h3>
+        <p>Churches hold sensitive data — prayer requests, family details, giving history. MyRomi keeps that data protected. No ads, no tracking, no third-party sharing.</p>
+        <div class="popover-tags">
+          <span class="popover-tag">No data selling</span>
+          <span class="popover-tag">No ads</span>
+          <span class="popover-tag">No tracking</span>
+        </div>
+      </div>
+      <div class="popover" id="pop-community">
+        <div class="popover-label">Community</div>
+        <h3>Your congregation, organized</h3>
+        <p>A clear directory of members and ministries. Leaders see who they're responsible for. Members see who they serve with.</p>
+        <div class="popover-tags">
+          <span class="popover-tag">Directory</span>
+          <span class="popover-tag">Ministry Groups</span>
+          <span class="popover-tag">Role-Based Access</span>
+        </div>
+      </div>
+      <div class="popover" id="pop-heartnote">
+        <div class="popover-label">Devotional</div>
+        <h3>HeartNote</h3>
+        <p>A simple space for daily verses and personal reflection. Private to each member — a small addition that gives the app personal value beyond logistics.</p>
+        <div class="popover-tags">
+          <span class="popover-tag">Daily Verse</span>
+          <span class="popover-tag">Journal</span>
+          <span class="popover-tag">Private</span>
+        </div>
+      </div>
+      <div class="popover" id="pop-events">
+        <div class="popover-label">Events</div>
+        <h3>Keep everyone in the loop</h3>
+        <p>Church events and feast days in one calendar. Members can RSVP, leaders can track attendance. Clean and straightforward.</p>
+        <div class="popover-tags">
+          <span class="popover-tag">Calendar</span>
+          <span class="popover-tag">RSVP</span>
+          <span class="popover-tag">Feast Days</span>
+        </div>
+      </div>
+      <div class="popover" id="pop-leadership">
+        <div class="popover-label">Leadership</div>
+        <h3>Admin tools that stay simple</h3>
+        <p>Manage join requests, post announcements, and track attendance. Designed so your least-technical volunteer can use it confidently.</p>
+        <div class="popover-tags">
+          <span class="popover-tag">Approvals</span>
+          <span class="popover-tag">Announcements</span>
+          <span class="popover-tag">Attendance</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 9l7 7 7-7"/></svg>
+      Hover or tap the app to explore features
+    </div>
+  </section>
+
+  <section class="below-fold" id="compare">
+    <div class="container">
+      <div class="section-label reveal">Our Approach</div>
+      <h2 class="section-heading reveal">What we're doing differently.</h2>
+      <p class="section-sub reveal">We listened to what churches actually struggle with, and built around that.</p>
+      <div class="compare-grid">
+        <div class="compare-card others reveal">
+          <h3>Common Frustrations</h3>
+          <ul class="compare-list">
+            <li>Tools are more complex than they need to be</li>
+            <li>Members don't end up using the app</li>
+            <li>Unclear how church data is handled</li>
+            <li>Pricing gets expensive as you grow</li>
+            <li>Features designed for very large churches</li>
+            <li>Takes training to get volunteers on board</li>
+          </ul>
+        </div>
+        <div class="compare-card myromi reveal">
+          <h3>MyRomi's Approach</h3>
+          <ul class="compare-list">
+            <li>Simple enough that anyone can use it day one</li>
+            <li>Useful for members too, not just the office</li>
+            <li>Your congregation's data stays private</li>
+            <li>Clear, predictable pricing</li>
+            <li>Sized for real churches, not mega-churches</li>
+            <li>Designed to work without a training session</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-section" id="join">
+    <div class="container">
+      <div class="cta-box reveal">
+        <h2>Interested in trying<br>MyRomi for your church?</h2>
+        <p>We're working with a small group of churches to shape the product. Sign up to learn more as we get closer to launch.</p>
+        <form class="cta-form" onsubmit="handleSubmit(event)">
+          <input type="email" placeholder="your@email.com" required aria-label="Email address">
+          <button type="submit" class="btn-primary">Stay Updated</button>
+        </form>
+        <p class="cta-note">No spam. We'll only reach out when there's something worth sharing.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-left">
+        <span class="footer-logo">MyRomi</span>
+        <span class="footer-copy">© 2026 MyRomi. All rights reserved.</span>
+      </div>
+      <ul class="footer-links">
+        <li><a href="#">Privacy Policy</a></li>
+        <li><a href="#">Terms of Service</a></li>
+        <li><a href="mailto:hello@myromi.app">Contact</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <script>
+    // Theme — wrapped in try-catch for sandboxed environments
+    let currentTheme = 'light';
+    try {
+      const s = localStorage.getItem('myromi-theme');
+      if (s) currentTheme = s;
+    } catch(e) {}
+    if (!currentTheme || currentTheme === 'light') {
+      try {
+        if (window.matchMedia('(prefers-color-scheme: dark)').matches) currentTheme = 'dark';
+      } catch(e) {}
+    }
+    if (currentTheme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+    document.querySelectorAll('.theme-toggle').forEach(b => b.textContent = currentTheme === 'dark' ? '🌙' : '☀️');
+
+    function toggleTheme() {
+      const h = document.documentElement;
+      currentTheme = h.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      h.setAttribute('data-theme', currentTheme);
+      try { localStorage.setItem('myromi-theme', currentTheme); } catch(e) {}
+      document.querySelectorAll('.theme-toggle').forEach(b => b.textContent = currentTheme === 'dark' ? '🌙' : '☀️');
+    }
+
+    // Nav
+    window.addEventListener('scroll', () => document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 40));
+    function toggleMobileNav() { document.getElementById('mobileNav').classList.toggle('open'); }
+
+    // Reveal
+    const obs = new IntersectionObserver(e => e.forEach(x => { if (x.isIntersecting) x.target.classList.add('visible'); }), { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+    document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+    // ===== POPOVER — side placement + click to pin =====
+    let activePop = null;
+    let enterTimer = null;
+    let leaveTimer = null;
+    let pinnedPop = null;
+
+    function positionPopover(zone, pop) {
+      const phoneFrame = document.querySelector('.phone-frame');
+      const phoneRect = phoneFrame.getBoundingClientRect();
+      const phoneCenterX = phoneRect.left + phoneRect.width / 2;
+      const zoneRect = zone.getBoundingClientRect();
+      const zoneCenterX = zoneRect.left + zoneRect.width / 2;
+      const popW = 300;
+      const gap = 16;
+
+      // Determine side: zone right of phone center → pop goes right, else left
+      const goRight = zoneCenterX >= phoneCenterX;
+
+      // Remove old direction class
+      pop.classList.remove('from-left', 'from-right');
+
+      let left;
+      if (goRight) {
+        pop.classList.add('from-right');
+        left = phoneRect.right + gap;
+      } else {
+        pop.classList.add('from-left');
+        left = phoneRect.left - popW - gap;
+      }
+
+      // Clamp horizontal
+      left = Math.max(8, Math.min(left, window.innerWidth - popW - 8));
+
+      // Vertical: align to zone center
+      pop.style.visibility = 'hidden';
+      pop.style.display = 'block';
+      const popH = pop.offsetHeight;
+      pop.style.visibility = '';
+      pop.style.display = '';
+
+      let top = zoneRect.top + zoneRect.height / 2 - 40;
+      top = Math.max(8, Math.min(top, window.innerHeight - popH - 8));
+
+      pop.style.left = left + 'px';
+      pop.style.top = top + 'px';
+    }
+
+    function closeAll() {
+      if (activePop) { activePop.classList.remove('visible'); activePop = null; }
+      if (pinnedPop) { pinnedPop.classList.remove('visible', 'pinned'); pinnedPop = null; }
+    }
+
+    document.querySelectorAll('.hover-zone').forEach(zone => {
+      const id = zone.dataset.popover;
+      const pop = document.getElementById('pop-' + id);
+      if (!pop) return;
+
+      function show() {
+        if (pinnedPop) return; // don't hover-open while something is pinned
+        clearTimeout(leaveTimer);
+        if (activePop && activePop !== pop) {
+          activePop.classList.remove('visible');
+        }
+        enterTimer = setTimeout(() => {
+          positionPopover(zone, pop);
+          pop.classList.add('visible');
+          activePop = pop;
+        }, 65);
+      }
+
+      function hide(delay) {
+        if (pinnedPop === pop) return; // don't close pinned
+        clearTimeout(enterTimer);
+        leaveTimer = setTimeout(() => {
+          pop.classList.remove('visible');
+          if (activePop === pop) activePop = null;
+        }, delay || 140);
+      }
+
+      zone.addEventListener('mouseenter', show);
+      zone.addEventListener('mouseleave', e => {
+        if (pop.contains(e.relatedTarget)) return;
+        hide(180);
+      });
+      pop.addEventListener('mouseenter', () => { if (!pinnedPop) clearTimeout(leaveTimer); });
+      pop.addEventListener('mouseleave', () => { if (!pinnedPop) hide(120); });
+
+      // Click to pin
+      zone.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (pinnedPop === pop) {
+          // Unpin
+          pinnedPop.classList.remove('visible', 'pinned');
+          pinnedPop = null;
+          activePop = null;
+          return;
+        }
+        closeAll();
+        positionPopover(zone, pop);
+        pop.classList.add('visible', 'pinned');
+        pinnedPop = pop;
+        activePop = pop;
+      });
+    });
+
+    // Click anywhere else to dismiss pinned
+    document.addEventListener('click', (e) => {
+      if (pinnedPop && !pinnedPop.contains(e.target)) {
+        closeAll();
+      }
+    });
+
+    // Close on scroll
+    window.addEventListener('scroll', () => {
+      if (activePop && !pinnedPop) { activePop.classList.remove('visible'); activePop = null; }
+    }, { passive: true });
+
+    // Form
+    function handleSubmit(e) {
+      e.preventDefault();
+      const i = e.target.querySelector('input');
+      const b = e.target.querySelector('button');
+      const o = b.textContent;
+      b.textContent = '✓ We\'ll be in touch!';
+      b.style.cssText = 'background:var(--gold-soft);color:white;border-color:var(--gold-soft)';
+      i.value = '';
+      setTimeout(() => { b.textContent = o; b.style.cssText = ''; }, 3000);
+    }
+  </script>
+</body>
+</html>
