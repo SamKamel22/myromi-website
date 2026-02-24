@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MyRomi — Church Community, Simplified</title>
+  <meta name="description" content="MyRomi is a privacy-first church community app. Manage ministries, coordinate events, and keep your congregation connected.">
+  <meta property="og:title" content="MyRomi — Church Community, Simplified">
+  <meta property="og:description" content="A privacy-first app for churches to manage their community simply and securely.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --cream: #FDF6EE;
+      --cream-deep: #F5EBE0;
+      --sand: #E8DDD3;
+      --gold: #D4AF37;
+      --gold-soft: #D4914B;
+      --gold-muted: rgba(212, 175, 55, 0.15);
+      --coral: #E07A5F;
+      --ink: #2C2521;
+      --ink-secondary: #6B5E54;
+      --ink-tertiary: #9A8E85;
+      --ink-faint: #C4BAB2;
+      --glass-white: rgba(255, 255, 255, 0.65);
+      --glass-border: rgba(255, 255, 255, 0.35);
+      --phone-bg: #0F1219;
+      --phone-card: rgba(255, 255, 255, 0.06);
+      --phone-card-border: rgba(255, 255, 255, 0.08);
+      --phone-text: #EDE8E3;
+      --phone-text-dim: rgba(255, 255, 255, 0.5);
+      --phone-text-faint: rgba(255, 255, 255, 0.3);
+      --phone-gold: #D4AF37;
+      --phone-amber: #D4914B;
+    }
+
+    html { -webkit-font-smoothing: antialiased; }
+
+    [data-theme="dark"] {
+      --cream: #131118;
+      --cream-deep: #1A1722;
+      --sand: #2A2533;
+      --ink: #EDE8E3;
+      --ink-secondary: #B0A8A0;
+      --ink-tertiary: #7A7270;
+      --ink-faint: #4A4345;
+      --glass-white: rgba(255, 255, 255, 0.06);
+      --glass-border: rgba(255, 255, 255, 0.08);
+    }
+    [data-theme="dark"] .phone-frame {
+      box-shadow: 0 0 0 1px rgba(255,255,255,0.1), 0 20px 60px rgba(0,0,0,0.5);
+    }
+    [data-theme="dark"] .cta-form input {
+      background: #1A1722; border-color: #2A2533; color: var(--ink);
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+      color: var(--ink); background: var(--cream);
+      height: 100vh; overflow: hidden;
+    }
+
+    /* ===== LAYOUT ===== */
+    .page {
+      display: flex; height: 100vh; overflow: hidden;
+    }
+
+    /* LEFT PANEL */
+    .left-panel {
+      flex: 1; display: flex; flex-direction: column;
+      justify-content: center; align-items: flex-start;
+      padding: 0 60px 0 72px;
+      position: relative; min-width: 0;
+    }
+
+    /* Logo top-left */
+    .logo-bar {
+      position: absolute; top: 24px; left: 72px; right: 40px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .logo {
+      font-weight: 700; font-size: 1.15rem; letter-spacing: -0.02em;
+      color: var(--ink); text-decoration: none;
+      display: flex; align-items: center; gap: 7px;
+    }
+    .logo-icon {
+      width: 26px; height: 26px;
+      background: linear-gradient(135deg, var(--gold-soft), var(--gold));
+      border-radius: 7px;
+      display: flex; align-items: center; justify-content: center;
+      color: white; font-size: 13px; font-weight: 700;
+      box-shadow: 0 2px 8px rgba(212, 145, 75, 0.3);
+    }
+    .logo-actions { display: flex; align-items: center; gap: 12px; }
+    .theme-toggle {
+      background: var(--glass-white); border: 1px solid var(--glass-border);
+      width: 32px; height: 32px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; font-size: 14px; transition: all 0.3s; line-height: 1;
+    }
+    .theme-toggle:hover { transform: scale(1.1); }
+
+    /* Content area */
+    .content-area {
+      position: relative; width: 100%; max-width: 520px;
+    }
+
+    /* Each content panel */
+    .panel {
+      position: absolute; top: 0; left: 0; width: 100%;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      pointer-events: none;
+    }
+    .panel.active {
+      opacity: 1; transform: translateY(0);
+      pointer-events: auto;
+      position: relative;
+    }
+
+    .panel-label {
+      font-size: 0.7rem; font-weight: 600; letter-spacing: 0.08em;
+      text-transform: uppercase; color: var(--gold-soft); margin-bottom: 10px;
+    }
+    .panel h2 {
+      font-size: clamp(1.6rem, 2.8vw, 2.2rem); font-weight: 700;
+      letter-spacing: -0.025em; line-height: 1.15; margin-bottom: 14px;
+    }
+    .panel h2 em {
+      font-style: normal;
+      background: linear-gradient(135deg, var(--gold-soft), var(--gold));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .panel p {
+      font-size: 0.95rem; color: var(--ink-secondary); line-height: 1.7;
+      margin-bottom: 16px; max-width: 440px;
+    }
+    .panel-tags {
+      display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px;
+    }
+    .panel-tag {
+      background: var(--gold-muted); color: var(--gold-soft);
+      padding: 4px 12px; border-radius: 50px;
+      font-size: 0.72rem; font-weight: 600;
+    }
+
+    /* Hero-specific */
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--gold-muted); color: var(--gold-soft);
+      padding: 5px 14px; border-radius: 50px;
+      font-size: 0.75rem; font-weight: 600;
+      letter-spacing: 0.03em; margin-bottom: 16px;
+    }
+    .hero-badge::before {
+      content: ''; width: 6px; height: 6px;
+      background: var(--gold); border-radius: 50%;
+      animation: pulse-dot 2s ease-in-out infinite;
+    }
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(1.4); }
+    }
+
+    .panel-quote {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.15rem; font-style: italic;
+      color: var(--ink-tertiary); line-height: 1.5;
+      border-left: 2px solid var(--gold-muted);
+      padding-left: 16px; margin-top: 8px;
+    }
+
+    /* CTA — always at bottom of left panel */
+    .bottom-cta {
+      position: absolute; bottom: 28px; left: 72px; right: 60px;
+    }
+    .cta-row {
+      display: flex; gap: 10px; max-width: 420px; margin-bottom: 8px;
+    }
+    .cta-form input {
+      flex: 1; padding: 9px 16px; border-radius: 50px;
+      border: 1px solid var(--sand); background: white;
+      font-family: inherit; font-size: 0.84rem; color: var(--ink); outline: none;
+      transition: border-color 0.3s;
+    }
+    .cta-form input::placeholder { color: var(--ink-faint); }
+    .cta-form input:focus { border-color: var(--gold-soft); }
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: #FFFFFF; color: var(--ink);
+      padding: 9px 18px; border-radius: 50px;
+      font-size: 0.82rem; font-weight: 600;
+      text-decoration: none; border: 1px solid var(--sand);
+      cursor: pointer; transition: all 0.3s; font-family: inherit;
+      white-space: nowrap;
+      box-shadow: 0 2px 12px rgba(44, 37, 33, 0.08);
+    }
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 16px rgba(44, 37, 33, 0.15);
+      background: var(--ink); color: #FFF; border-color: var(--ink);
+    }
+    [data-theme="dark"] .btn-primary {
+      background: #FFF; color: #131118; border-color: rgba(255,255,255,0.15);
+    }
+    [data-theme="dark"] .btn-primary:hover {
+      background: var(--gold-soft); color: white; border-color: var(--gold-soft);
+    }
+    .cta-note {
+      font-size: 0.72rem; color: var(--ink-faint);
+    }
+
+    /* Footer links */
+    .footer-links {
+      display: flex; gap: 16px; margin-top: 10px;
+    }
+    .footer-links span {
+      font-size: 0.72rem; color: var(--ink-faint);
+      cursor: default;
+    }
+    .footer-links span.sep { color: var(--sand); }
+
+    /* ===== RIGHT PANEL — PHONE ===== */
+    .right-panel {
+      width: 440px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--cream-deep);
+      position: relative;
+    }
+
+    .phone-frame {
+      background: var(--phone-bg); border-radius: 44px;
+      padding: 14px 16px 10px; width: 340px;
+      box-shadow: 0 0 0 1px rgba(255,255,255,0.08), 0 20px 60px rgba(0,0,0,0.3);
+      position: relative; overflow: hidden;
+    }
+    .dynamic-island {
+      width: 115px; height: 26px; background: #000; border-radius: 18px;
+      position: absolute; top: 9px; left: 50%; transform: translateX(-50%); z-index: 5;
+    }
+    .phone-status {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 4px 8px 10px; font-size: 11px; font-weight: 600; color: var(--phone-text);
+    }
+    .phone-status-right { display: flex; align-items: center; gap: 4px; font-size: 10px; }
+
+    .phone-greeting { padding: 2px 6px 12px; position: relative; }
+    .phone-greeting-sub { font-size: 12px; color: var(--phone-text-dim); }
+    .phone-greeting-name { font-size: 26px; font-weight: 700; color: var(--phone-text); letter-spacing: -0.02em; }
+    .phone-greeting-icons {
+      position: absolute; top: 0; right: 4px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .g-icon {
+      width: 34px; height: 34px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px; color: var(--phone-text-dim);
+    }
+    .g-avatar {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: linear-gradient(135deg, #D4914B, #B8763A);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 700; color: white;
+      border: 2px solid rgba(212,175,55,0.3);
+    }
+
+    /* Phone cards */
+    .readings-row { display: flex; gap: 8px; margin-bottom: 8px; }
+    .readings-card {
+      flex: 1; background: var(--phone-card); border: 1px solid var(--phone-card-border);
+      border-radius: 16px; padding: 14px;
+    }
+    .readings-title {
+      font-size: 14px; font-weight: 700; color: var(--phone-text);
+      display: flex; align-items: center; gap: 7px;
+    }
+    .readings-title span { font-size: 11px; font-weight: 500; color: var(--phone-gold); opacity: 0.8; }
+    .readings-bar {
+      height: 2.5px; border-radius: 2px;
+      background: linear-gradient(90deg, #6C5CE7, #a855f7);
+      margin: 7px 0 10px; width: 55%;
+    }
+    .readings-row-item {
+      display: flex; gap: 10px; font-size: 12px; color: var(--phone-text); margin-bottom: 4px;
+    }
+    .readings-row-item .rl { color: var(--phone-text-dim); width: 48px; flex-shrink: 0; font-weight: 500; }
+
+    .calendar-mini {
+      width: 82px; background: var(--phone-card); border: 1px solid var(--phone-card-border);
+      border-radius: 16px; padding: 8px 0; text-align: center; flex-shrink: 0;
+    }
+    .cal-month {
+      font-size: 9px; font-weight: 600; color: var(--phone-gold);
+      letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 3px;
+    }
+    .cal-days { display: flex; flex-direction: column; align-items: center; }
+    .cal-day { font-size: 14px; color: var(--phone-text-dim); padding: 2px 0; font-weight: 500; }
+    .cal-day.today {
+      background: rgba(212,175,55,0.2); color: var(--phone-text);
+      font-weight: 700; border-radius: 9px; padding: 2px 12px;
+    }
+    .cal-day.past { color: var(--phone-text-faint); }
+
+    .verse-card {
+      background: var(--phone-card); border: 1px solid var(--phone-card-border);
+      border-radius: 16px; padding: 14px; margin-bottom: 8px;
+    }
+    .verse-label {
+      font-size: 9px; font-weight: 600; color: var(--phone-gold);
+      letter-spacing: 0.08em; text-transform: uppercase;
+      margin-bottom: 8px; display: flex; align-items: center; gap: 4px;
+    }
+    .verse-text {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 15.5px; font-style: italic; color: rgba(255,255,255,0.8);
+      line-height: 1.45; margin-bottom: 12px;
+    }
+    .verse-footer { display: flex; justify-content: space-between; align-items: center; }
+    .verse-ref { font-size: 12px; font-weight: 600; color: var(--phone-gold); opacity: 0.7; }
+    .verse-heartnote { font-size: 10px; color: var(--phone-text-dim); display: flex; align-items: center; gap: 4px; }
+    .verse-dots { display: flex; gap: 3px; }
+    .verse-dots span { width: 4px; height: 4px; border-radius: 50%; background: var(--phone-text-faint); }
+    .verse-dots span.active { width: 12px; border-radius: 3px; background: var(--phone-gold); }
+
+    .phone-section-title { font-size: 16px; font-weight: 700; color: var(--phone-text); padding: 8px 4px 6px; }
+
+    .events-empty {
+      background: var(--phone-card); border: 1px solid var(--phone-card-border);
+      border-radius: 16px; padding: 16px; margin-bottom: 8px;
+      text-align: center; font-size: 12px; color: var(--phone-text-dim);
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+    }
+
+    .inbox-card {
+      background: var(--phone-card); border: 1px solid var(--phone-card-border);
+      border-radius: 16px; padding: 14px; margin-bottom: 8px;
+    }
+    .inbox-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .inbox-header h3 { font-size: 15px; font-weight: 700; color: var(--phone-text); }
+    .inbox-item {
+      display: flex; align-items: center; gap: 10px; padding: 7px 0;
+      border-top: 1px solid rgba(255,255,255,0.04);
+    }
+    .inbox-item:first-of-type { border-top: none; }
+    .inbox-icon {
+      width: 32px; height: 32px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0;
+    }
+    .inbox-icon.join { background: rgba(108,92,231,0.15); }
+    .inbox-icon.bell { background: rgba(212,175,55,0.12); }
+    .inbox-item-text { flex: 1; font-size: 12px; color: var(--phone-text); font-weight: 500; }
+    .inbox-item-time { font-size: 10px; color: var(--phone-text-faint); }
+
+    .phone-nav { display: flex; justify-content: space-around; padding: 8px 0 4px; margin-top: 2px; }
+    .phone-nav-item {
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      font-size: 9px; color: var(--phone-text-dim);
+      padding: 4px 10px; border-radius: 12px; pointer-events: none;
+    }
+    .phone-nav-item.active { color: var(--phone-amber); }
+    .phone-nav-item.active .nav-icon-wrap { background: rgba(212,145,75,0.15); }
+    .nav-icon-wrap {
+      width: 40px; height: 28px; border-radius: 14px;
+      display: flex; align-items: center; justify-content: center; font-size: 16px;
+    }
+    .phone-home-bar {
+      width: 110px; height: 4px; background: rgba(255,255,255,0.2);
+      border-radius: 3px; margin: 4px auto 2px;
+    }
+
+    /* Hover zone */
+    .hover-zone {
+      position: relative; cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .hover-zone::after {
+      content: ''; position: absolute; inset: -2px; border-radius: 18px;
+      border: 2px solid transparent; transition: border-color 0.3s; pointer-events: none;
+    }
+    .hover-zone.active-zone::after { border-color: rgba(212,175,55,0.35); }
+    .hover-zone.active-zone { background: rgba(255,255,255,0.09) !important; }
+    .g-icon.hover-zone::after, .g-avatar.hover-zone::after { border-radius: 50%; }
+
+    /* Dot indicators on left */
+    .panel-dots {
+      display: flex; gap: 6px; margin-top: 20px;
+    }
+    .panel-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--sand); transition: all 0.3s;
+    }
+    .panel-dot.active {
+      background: var(--gold-soft); width: 20px; border-radius: 4px;
+    }
+
+    /* ===== MOBILE ===== */
+    @media (max-width: 860px) {
+      .page { flex-direction: column; height: auto; overflow: auto; }
+      .left-panel {
+        padding: 80px 24px 40px; min-height: auto;
+        align-items: center; text-align: center;
+      }
+      .logo-bar { left: 24px; right: 24px; }
+      .content-area { max-width: 100%; }
+      .panel p { max-width: 100%; }
+      .panel-tags { justify-content: center; }
+      .panel-dots { justify-content: center; }
+      .right-panel {
+        width: 100%; padding: 40px 24px 60px;
+      }
+      .bottom-cta {
+        position: relative; left: 0; right: 0;
+        margin-top: 32px;
+      }
+      .cta-row { max-width: 100%; }
+      .panel-quote { margin-left: auto; margin-right: auto; }
+    }
+    @media (max-width: 480px) {
+      .phone-frame { width: 300px; border-radius: 36px; padding: 12px 14px 8px; }
+      .dynamic-island { width: 100px; height: 22px; border-radius: 14px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .panel { transition: opacity 0.15s ease; transform: none !important; }
+      .panel.active { transform: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+
+    <!-- LEFT -->
+    <div class="left-panel">
+      <div class="logo-bar">
+        <a href="#" class="logo"><div class="logo-icon">M</div> MyRomi</a>
+        <div class="logo-actions">
+          <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle dark mode">☀️</button>
+        </div>
+      </div>
+
+      <div class="content-area">
+        <!-- Default / Hero -->
+        <div class="panel active" data-panel="hero">
+          <div class="hero-badge">Coming Soon</div>
+          <h2>Church community, <em>simplified</em></h2>
+          <p>A clean, privacy-respecting app to help your church stay connected — manage ministries, coordinate events, and care for your congregation.</p>
+          <p class="panel-quote">"We built MyRomi because we believe church software should be as thoughtful as the communities it serves."</p>
+        </div>
+
+        <!-- Privacy -->
+        <div class="panel" data-panel="privacy">
+          <div class="panel-label">Privacy</div>
+          <h2>Privacy by <em>default</em></h2>
+          <p>Churches hold sensitive data — prayer requests, family details, giving history. MyRomi keeps that data protected. No ads, no tracking, no third-party sharing.</p>
+          <div class="panel-tags">
+            <span class="panel-tag">No data selling</span>
+            <span class="panel-tag">No ads</span>
+            <span class="panel-tag">No tracking</span>
+          </div>
+        </div>
+
+        <!-- Community -->
+        <div class="panel" data-panel="community">
+          <div class="panel-label">Community</div>
+          <h2>Your congregation, <em>organized</em></h2>
+          <p>A clear directory of members and ministries. Leaders see who they're responsible for. Members see who they serve with. Readings and the Coptic calendar — right on the home screen.</p>
+          <div class="panel-tags">
+            <span class="panel-tag">Directory</span>
+            <span class="panel-tag">Ministry Groups</span>
+            <span class="panel-tag">Role-Based Access</span>
+            <span class="panel-tag">Coptic Calendar</span>
+          </div>
+        </div>
+
+        <!-- HeartNote -->
+        <div class="panel" data-panel="heartnote">
+          <div class="panel-label">Devotional</div>
+          <h2><em>HeartNote</em></h2>
+          <p>A simple space for daily verses and personal reflection. Private to each member — a small addition that gives the app personal value beyond logistics.</p>
+          <div class="panel-tags">
+            <span class="panel-tag">Daily Verse</span>
+            <span class="panel-tag">Journal</span>
+            <span class="panel-tag">Private</span>
+          </div>
+        </div>
+
+        <!-- Events -->
+        <div class="panel" data-panel="events">
+          <div class="panel-label">Events</div>
+          <h2>Keep everyone <em>in the loop</em></h2>
+          <p>Church events and feast days in one calendar. Members can RSVP, leaders can track attendance. Clean and straightforward.</p>
+          <div class="panel-tags">
+            <span class="panel-tag">Calendar</span>
+            <span class="panel-tag">RSVP</span>
+            <span class="panel-tag">Feast Days</span>
+          </div>
+        </div>
+
+        <!-- Leadership -->
+        <div class="panel" data-panel="leadership">
+          <div class="panel-label">Leadership</div>
+          <h2>Admin tools that <em>stay simple</em></h2>
+          <p>Manage join requests, post announcements, and track attendance. Designed so your least-technical volunteer can use it confidently.</p>
+          <div class="panel-tags">
+            <span class="panel-tag">Approvals</span>
+            <span class="panel-tag">Announcements</span>
+            <span class="panel-tag">Attendance</span>
+          </div>
+        </div>
+
+        <div class="panel-dots">
+          <div class="panel-dot active" data-dot="hero"></div>
+          <div class="panel-dot" data-dot="privacy"></div>
+          <div class="panel-dot" data-dot="community"></div>
+          <div class="panel-dot" data-dot="heartnote"></div>
+          <div class="panel-dot" data-dot="events"></div>
+          <div class="panel-dot" data-dot="leadership"></div>
+        </div>
+      </div>
+
+      <!-- Always-visible CTA -->
+      <div class="bottom-cta">
+        <form class="cta-form" onsubmit="handleSubmit(event)">
+          <div class="cta-row">
+            <input type="email" placeholder="your@email.com" required aria-label="Email address">
+            <button type="submit" class="btn-primary">Stay Updated</button>
+          </div>
+        </form>
+        <div class="cta-note">No spam. We'll only reach out when there's something worth sharing.</div>
+        <div class="footer-links">
+          <span>© 2026 MyRomi</span>
+          <span class="sep">·</span>
+          <span>Privacy Policy</span>
+          <span class="sep">·</span>
+          <span>Terms</span>
+          <span class="sep">·</span>
+          <span>hello@myromi.app</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT — PHONE -->
+    <div class="right-panel">
+      <div class="phone-frame">
+        <div class="dynamic-island"></div>
+        <div class="phone-status">
+          <span>8:06</span>
+          <div class="phone-status-right"><span>●●●●</span> <span>📶</span> <span>🔋</span></div>
+        </div>
+
+        <div class="phone-greeting">
+          <div class="phone-greeting-sub">Good Evening</div>
+          <div class="phone-greeting-name">Sam</div>
+          <div class="phone-greeting-icons">
+            <div class="g-icon hover-zone" data-target="privacy" style="border-radius:50%">💬</div>
+            <div class="g-icon hover-zone" data-target="privacy" style="border-radius:50%">🔔</div>
+            <div class="g-avatar hover-zone" data-target="privacy" style="border-radius:50%">S</div>
+          </div>
+        </div>
+
+        <div class="readings-row hover-zone" data-target="community">
+          <div class="readings-card">
+            <div class="readings-title">Holy Lent <span>W2 · Day 8</span></div>
+            <div class="readings-bar"></div>
+            <div class="readings-row-item"><span class="rl">Proph.</span> Exodus 3:6-14</div>
+            <div class="readings-row-item"><span class="rl">Matins</span> Mark 9:25-29</div>
+            <div class="readings-row-item"><span class="rl">Liturgy</span> Luke 18:1-8</div>
+          </div>
+          <div class="calendar-mini">
+            <div class="cal-month">Amshir</div>
+            <div class="cal-days">
+              <div class="cal-day past">15</div>
+              <div class="cal-day today">16</div>
+              <div class="cal-day">17</div>
+              <div class="cal-day" style="color:var(--phone-text-faint)">18</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="verse-card hover-zone" data-target="heartnote">
+          <div class="verse-label">✦ Verse of the Day</div>
+          <div class="verse-text">"You keep him in perfect peace whose mind is stayed on you, because he trusts in you."</div>
+          <div class="verse-footer">
+            <div class="verse-ref">— Isaiah 26:3</div>
+            <div class="verse-heartnote">💛 HeartNote <div class="verse-dots"><span></span><span></span><span class="active"></span><span></span><span></span></div></div>
+          </div>
+        </div>
+
+        <div class="phone-section-title">Coming Up</div>
+        <div class="events-empty hover-zone" data-target="events">📅 No upcoming events</div>
+
+        <div class="inbox-card hover-zone" data-target="leadership">
+          <div class="inbox-header"><h3>Inbox</h3><span style="font-size:11px;color:var(--phone-text-faint);font-weight:500;">2 new</span></div>
+          <div class="inbox-item">
+            <div class="inbox-icon join">👥</div>
+            <div class="inbox-item-text">Ministry Join Request</div>
+            <div class="inbox-item-time">1:17 AM</div>
+          </div>
+          <div class="inbox-item">
+            <div class="inbox-icon bell">🔔</div>
+            <div class="inbox-item-text">New join request</div>
+            <div class="inbox-item-time">12:19 AM</div>
+          </div>
+        </div>
+
+        <div class="phone-nav">
+          <div class="phone-nav-item active"><div class="nav-icon-wrap">🏠</div><span>Home</span></div>
+          <div class="phone-nav-item"><div class="nav-icon-wrap">⛪</div><span>myRomi</span></div>
+          <div class="phone-nav-item"><div class="nav-icon-wrap">📅</div><span>Events</span></div>
+          <div class="phone-nav-item"><div class="nav-icon-wrap">💛</div><span>HeartNote</span></div>
+        </div>
+        <div class="phone-home-bar"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Theme
+    let currentTheme = 'light';
+    try { const s = localStorage.getItem('myromi-theme'); if (s) currentTheme = s; } catch(e) {}
+    if (currentTheme === 'light') {
+      try { if (window.matchMedia('(prefers-color-scheme: dark)').matches) currentTheme = 'dark'; } catch(e) {}
+    }
+    if (currentTheme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+    document.querySelectorAll('.theme-toggle').forEach(b => b.textContent = currentTheme === 'dark' ? '🌙' : '☀️');
+
+    function toggleTheme() {
+      const h = document.documentElement;
+      currentTheme = h.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      h.setAttribute('data-theme', currentTheme);
+      try { localStorage.setItem('myromi-theme', currentTheme); } catch(e) {}
+      document.querySelectorAll('.theme-toggle').forEach(b => b.textContent = currentTheme === 'dark' ? '🌙' : '☀️');
+    }
+
+    // Panel switching
+    const panels = document.querySelectorAll('.panel');
+    const dots = document.querySelectorAll('.panel-dot');
+    let activePanel = 'hero';
+    let pinned = null;
+    let hoverTimer = null;
+
+    function switchPanel(name) {
+      if (name === activePanel) return;
+      activePanel = name;
+      panels.forEach(p => p.classList.toggle('active', p.dataset.panel === name));
+      dots.forEach(d => d.classList.toggle('active', d.dataset.dot === name));
+      // Highlight active zone on phone
+      document.querySelectorAll('.hover-zone').forEach(z => {
+        z.classList.toggle('active-zone', z.dataset.target === name);
+      });
+    }
+
+    document.querySelectorAll('.hover-zone').forEach(zone => {
+      const target = zone.dataset.target;
+
+      zone.addEventListener('mouseenter', () => {
+        if (pinned) return;
+        clearTimeout(hoverTimer);
+        hoverTimer = setTimeout(() => switchPanel(target), 50);
+      });
+
+      zone.addEventListener('mouseleave', () => {
+        if (pinned) return;
+        clearTimeout(hoverTimer);
+        hoverTimer = setTimeout(() => switchPanel('hero'), 400);
+      });
+
+      zone.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (pinned === target) {
+          // Unpin
+          pinned = null;
+          switchPanel('hero');
+          return;
+        }
+        pinned = target;
+        switchPanel(target);
+      });
+    });
+
+    // Click outside phone to unpin
+    document.querySelector('.left-panel').addEventListener('click', () => {
+      if (pinned) {
+        pinned = null;
+        switchPanel('hero');
+      }
+    });
+
+    // Form
+    function handleSubmit(e) {
+      e.preventDefault();
+      const i = e.target.querySelector('input');
+      const b = e.target.querySelector('button');
+      const o = b.textContent;
+      b.textContent = '✓ We\'ll be in touch!';
+      b.style.cssText = 'background:var(--gold-soft);color:white;border-color:var(--gold-soft)';
+      i.value = '';
+      setTimeout(() => { b.textContent = o; b.style.cssText = ''; }, 3000);
+    }
+  </script>
+</body>
+</html>
